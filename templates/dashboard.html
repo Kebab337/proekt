@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Мероприятия · Приём работ{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <p class="eyebrow">Рабочий кабинет</p>
+    <h1>Мероприятия</h1>
+  </div>
+  {% if perms.contests.add_event %}<a class="btn btn-primary" href="{% url 'event_create' %}">Создать мероприятие</a>{% endif %}
+</div>
+<div class="stack">
+  {% if organized or perms.contests.add_event %}
+    <section class="panel" aria-labelledby="organized-title">
+      <p class="eyebrow">Организатор</p>
+      <h2 id="organized-title">Мои мероприятия</h2>
+      {% if organized %}
+        <ul class="event-list">{% for event in organized %}{% include "event_item.html" %}{% endfor %}</ul>
+      {% else %}
+        <p class="muted">Создайте первое мероприятие, чтобы назначить участников и жюри.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if entries %}
+    <section class="panel" aria-labelledby="entries-title">
+      <p class="eyebrow">Участник</p>
+      <h2 id="entries-title">Сдача работ</h2>
+      <ul class="event-list">{% for entry in entries %}{% include "event_item.html" with event=entry.event %}{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% if reviews %}
+    <section class="panel" aria-labelledby="reviews-title">
+      <p class="eyebrow">Жюри</p>
+      <h2 id="reviews-title">Проверка работ</h2>
+      <ul class="event-list">{% for event in reviews %}{% include "event_item.html" %}{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% if not organized and not entries and not reviews and not perms.contests.add_event %}
+    <section class="panel"><h2>Пока нет мероприятий</h2><p class="muted">Мероприятие появится здесь, когда организатор добавит ваш аккаунт.</p></section>
+  {% endif %}
+</div>
+{% endblock %}

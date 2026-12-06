@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Приём работ{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8.5 6 4h12l3 4.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 8.5h18M9 12.5h6"/>
+        </svg>
+        <span>Приём работ</span>
+      </a>
+      {% if user.is_authenticated %}
+        <nav aria-label="Аккаунт" class="account">
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Аккаунты</a>{% endif %}
+          <span class="username">{{ user.get_username }}</span>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-quiet" type="submit">Выйти</button></form>
+        </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="shell">
+    {% for message in messages %}
+      <div class="notice {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

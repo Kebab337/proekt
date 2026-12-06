@@ -37,6 +37,19 @@ def main():
         parser.error("Укажите домен сайта без https://, порта и пути.")
 
     project_dir = Path(__file__).resolve().parent
+    required_files = (
+        "platforma/settings.py",
+        "contests/models.py",
+        "templates/base.html",
+        "static/app.css",
+    )
+    missing_files = [name for name in required_files if not (project_dir / name).is_file()]
+    if missing_files:
+        parser.error(
+            f"В каталоге {project_dir} отсутствуют файлы {', '.join(missing_files)}. "
+            "Загрузите папки platforma, contests, templates и static из архива рядом с manage.py."
+        )
+    sys.path.insert(0, str(project_dir))
     runtime_dir = project_dir / ".pythonanywhere"
     runtime_dir.mkdir(mode=0o700, exist_ok=True)
     secret_file = runtime_dir / "secret.key"

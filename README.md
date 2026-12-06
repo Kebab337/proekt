@@ -16,6 +16,8 @@
 
 Если вы загружаете файлы через браузер GitHub, выберите Add file → Upload files и загрузите содержимое распакованного архива с сохранением папок.
 
+Перетащите в окно загрузки и файлы, и целые папки .github, contests, platforma, static и templates. После Commit changes откройте репозиторий и проверьте, что папки отображаются рядом с manage.py. Файл настроек должен открываться по пути platforma/settings.py.
+
 **2. Создайте сайт на PythonAnywhere**
 
 Зарегистрируйтесь на https://www.pythonanywhere.com/ и выберите бесплатный аккаунт Beginner. На вкладке Web нажмите Add a new web app → Manual configuration → Python 3.12. Скопируйте домен сайта, показанный на этой вкладке.

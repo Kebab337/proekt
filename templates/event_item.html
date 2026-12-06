@@ -1,0 +1,9 @@
+<li>
+  <a class="event-link" href="{% url 'event_detail' event.pk %}">
+    <span>
+      <strong>{{ event.title }}</strong>
+      <small>Дедлайн {{ event.deadline|date:"j E Y, H:i T" }}</small>
+    </span>
+    {% if event.is_open %}<span class="badge badge-open">Приём открыт</span>{% else %}<span class="badge">Приём закрыт</span>{% endif %}
+  </a>
+</li>

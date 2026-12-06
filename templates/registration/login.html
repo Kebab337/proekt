@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Вход · Приём работ{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <div class="login-intro">
+    <p class="eyebrow">Олимпиады и хакатоны</p>
+    <h1>Приём работ</h1>
+    <p class="lede">Сдавайте конкурсные работы и получайте подтверждение отправки. Жюри скачивает архивы для проверки.</p>
+  </div>
+  <section class="panel login-panel" aria-labelledby="login-title">
+    <h2 id="login-title">Войти в аккаунт</h2>
+    <p class="muted">Используйте логин и пароль, выданные для мероприятия.</p>
+    <form class="form" method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="btn btn-primary" type="submit">Войти</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

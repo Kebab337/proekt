@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} · Приём работ{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'dashboard' %}">← Все мероприятия</a>
+<div class="hero">
+  <div>
+    <p class="eyebrow">Мероприятие</p>
+    <h1>{{ event.title }}</h1>
+  </div>
+  {% if is_open %}<span class="badge badge-open">Приём открыт</span>{% else %}<span class="badge">Приём закрыт</span>{% endif %}
+</div>
+<div class="event-meta">
+  <strong>Дедлайн</strong> <time datetime="{{ event.deadline|date:'c' }}">{{ event.deadline|date:"j E Y, H:i T" }}</time>
+</div>
+{% if event.description %}<div class="event-description">{{ event.description|linebreaks }}</div>{% endif %}
+<div class="stack">
+  {% if own_entry %}
+    <section class="panel" aria-labelledby="submission-title">
+      <p class="eyebrow">{% if own_entry.kind == "team" %}Командная работа · капитан{% else %}Индивидуальная работа{% endif %}</p>
+      <h2 id="submission-title">{{ own_entry.label }}</h2>
+      {% if latest %}
+        <div class="receipt">
+          <span class="badge badge-open">Работа принята</span>
+          <strong>{{ latest.original_name }}</strong>
+          <span>Отправка №{{ latest.pk }} · {{ latest.accepted_at|date:"j E Y, H:i:s T" }}</span>
+        </div>
+      {% endif %}
+      {% if is_open %}
+        <p class="muted">Один ZIP-архив размером до 100 МБ. Вложите инструкцию по запуску.</p>
+        <form class="form" method="post" action="{% url 'archive_submit' event.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ archive_form.as_div }}
+          <button class="btn btn-primary" type="submit">{% if latest %}Заменить архив{% else %}Сдать работу{% endif %}</button>
+        </form>
+      {% elif not latest %}
+        <p class="muted">На момент закрытия приёма архив не был сдан.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if is_organizer or is_jury %}
+    <section class="panel" aria-labelledby="works-title">
+      <p class="eyebrow">{% if is_jury %}Жюри{% else %}Организатор{% endif %}</p>
+      <h2 id="works-title">Работы</h2>
+      {% if rows %}
+        <ul class="event-list">
+          {% for entry, submission in rows %}
+            <li class="work-row">
+              <div>
+                <strong>{{ entry.label }}</strong>
+                <small>{{ entry.get_kind_display }}</small>
+              </div>
+              <div>
+                {% if submission %}
+                  <strong>{{ submission.original_name }}</strong>
+                  <small>№{{ submission.pk }} · {{ submission.accepted_at|date:"j E Y, H:i:s T" }}</small>
+                {% else %}
+                  <span class="muted">Ожидается сдача</span>
+                {% endif %}
+              </div>
+              {% if is_jury and submission %}<a class="btn btn-secondary" href="{% url 'archive_download' submission.pk %}" aria-label="Скачать ZIP — {{ entry.label }}">Скачать ZIP</a>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Здесь появятся работы участников.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if is_organizer %}
+    <div class="organizer-grid">
+      <section class="panel" aria-labelledby="entry-title">
+        <h2 id="entry-title">Добавить участника</h2>
+        <p class="muted">Для команды укажите логин её капитана.</p>
+        <form class="form" method="post" action="{% url 'entry_add' event.pk %}">
+          {% csrf_token %}
+          {{ entry_form.as_div }}
+          <button class="btn btn-secondary" type="submit">Выдать доступ к сдаче</button>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="jury-title">
+        <h2 id="jury-title">Назначить жюри</h2>
+        <form class="form" method="post" action="{% url 'jury_add' event.pk %}">
+          {% csrf_token %}
+          {{ jury_form.as_div }}
+          <button class="btn btn-secondary" type="submit">Выдать доступ к работам</button>
+        </form>
+        {% if jurors %}
+          <ul class="event-list">
+            {% for juror in jurors %}
+              <li class="juror-row">
+                <strong>{{ juror.username }}</strong>
+                <form method="post" action="{% url 'jury_revoke' event.pk juror.pk %}">{% csrf_token %}
+                  <button class="btn btn-quiet" type="submit" aria-label="Отозвать доступ у {{ juror.username }}">Отозвать</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    </div>
+    <section class="panel" aria-labelledby="deadline-title">
+      <h2 id="deadline-title">Продлить приём</h2>
+      <p class="muted">Новый срок сразу откроет приём для всех участников. Часовой пояс — {{ time_zone }}.</p>
+      <form class="form narrow" method="post" action="{% url 'deadline_extend' event.pk %}">
+        {% csrf_token %}
+        {{ deadline_form.as_div }}
+        <button class="btn btn-secondary" type="submit">Продлить дедлайн</button>
+      </form>
+      {% if deadline_changes %}
+        <h3>История продлений</h3>
+        <ul class="event-list">
+          {% for change in deadline_changes %}
+            <li class="history-row">
+              <strong>{{ change.previous_deadline|date:"j E Y, H:i T" }} → {{ change.new_deadline|date:"j E Y, H:i T" }}</strong>
+              <small>{{ change.changed_by.username }} · {{ change.changed_at|date:"j E Y, H:i T" }}</small>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

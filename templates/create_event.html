@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Новое мероприятие · Приём работ{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'dashboard' %}">← Все мероприятия</a>
+<div class="hero">
+  <div>
+    <p class="eyebrow">Организатор</p>
+    <h1>Новое мероприятие</h1>
+  </div>
+</div>
+<section class="panel narrow">
+  <p class="muted">Приём откроется после создания. Часовой пояс дедлайна — {{ time_zone }}.</p>
+  <form class="form" method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="btn btn-primary" type="submit">Создать и открыть приём</button>
+  </form>
+</section>
+{% endblock %}
